@@ -9,7 +9,7 @@ metadata:
     namespace: flux-system
 type: Opaque
 stringData:
-    token: ENC[AES256_GCM,data:ospTDleqyc4xXQ==,iv:7uvbFFQCfGmwCn6KdEal/JjY4OMUwNxCyERcr+Bx+lo=,tag:xsEmPJhr1ufaW0AM7f2Rzg==,type:str]
+    token: ENC[AES256_GCM,data:P+Y/oYperKGsgBU4S5BmtvJcCNyQeZBSoTP7Y+4F0gbaMoQTGk3Pq6BniqI5x86/yOAvMWYhVFfhbHOE5mPXSZqTWvB5LiivHa3FYLydU9/qmWXHGom/jaEuMoH6,iv:esjwGPetbZhmRFe2ep7lp0Xt+yvmmjGIjbEolFURT00=,tag:ghu92REHDf5QnvReNIFgdg==,type:str]
 sops:
     age:
         - enc: |
@@ -22,6 +22,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age15m5n57058thsy9apqg9rurr8cqp7uqpn7egal6fp5wu0umz50uuqs7dzj5
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-11-29T20:34:05Z"
-    mac: ENC[AES256_GCM,data:L9EpZ75EEyp2P3XCXRzI05O4kywHcpZ0hyfzvEeZE+ASmThijvHXSr75+um+tV1XVd53wrEubNmSKiEZ0pq6D6fMQaHZbPvhxlmgksNYcDVedGSppapHDY1PO1FtiWpI05iksTGY76/ZjwjD578KXdzbLe3wQE9OiQRwxxwmSd4=,iv:LHLYsU3dnct/ESw40XGko/LCB54qiOV586HzIN0g0Sg=,tag:Cn1YHUhSP+pmo/Pfivid1g==,type:str]
+    lastmodified: "2026-11-29T20:43:40Z"
+    mac: ENC[AES256_GCM,data:ZAIAwAgypjaxTjlgV3kdc0/Kpg5RLLWmBn+qeuSEyciI+9rMtkggeKBbQV7A3hMm8ehV4W/U30KTSGgFu5D89J4bhM5Fap1aPRhwet6XqaiiBlf4Kh9e+Z4owm56LiEjlUN3easGC7YNHCCUbIvNsrpny8fsnaVAQq+4O9qyu/A=,iv:uVyJKmaOnHb2JkHsEZ4Mio2sprFjQ3AgISU5fn6EDdY=,tag:xKfDoOwEG4JAqsTv+rlR0w==,type:str]
     version: 3.13.3
