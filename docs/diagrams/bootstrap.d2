@@ -1,0 +1,34 @@
+vars: {
+  d2-config: {
+    sketch: true
+    theme-id: 0
+    pad: 40
+  }
+}
+
+shape: sequence_diagram
+
+you: You
+tf: Terraform
+pve: Proxmox
+talos: Talos nodes
+k8s: Kubernetes
+flux: Flux
+
+you -> tf: terraform apply
+tf -> pve: download Talos image\n(Image Factory schematic)
+tf -> pve: create VMs (1 CP, 2 workers)
+tf -> talos: apply machine configs\n(patches from talos/patches)
+tf -> talos: bootstrap etcd
+talos -> k8s: control plane up, nodes NotReady (no CNI)
+talos -> k8s: inline Job: Gateway API CRDs + Cilium
+k8s -> tf: nodes Ready (talos_cluster_health)
+tf -> you: kubeconfig + talosconfig
+
+you -> k8s: create sops-age Secret
+you -> flux: flux bootstrap github --path=clusters/atlas
+flux -> k8s: gateway-api-crds
+flux -> k8s: infra-controllers (adopts Cilium release)
+flux -> k8s: infra-configs
+flux -> k8s: observability, databases
+flux -> k8s: apps

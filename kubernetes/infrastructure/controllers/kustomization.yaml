@@ -1,0 +1,17 @@
+# Layer 1 of 4: controllers (Helm charts that bring their own CRDs).
+# Reconciled by clusters/atlas/infrastructure.yaml (infra-controllers).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cilium
+  - cert-manager
+  - longhorn
+  # MUTED: External Secrets is parked (it was a test); the live install is left
+  # as is and not managed by Flux. Re-enable together with the ESO entries in
+  # configs/, databases/ and apps/ (grep "MUTED") once AWS is set up.
+  # - external-secrets
+  - cloudnative-pg
+  - reloader
+  # MUTED: needs a real Tailscale OAuth client in oauth-secret.sops.yaml first;
+  # with placeholder values the operator crash-loops and blocks every layer.
+  # - tailscale-operator

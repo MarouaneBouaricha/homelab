@@ -1,0 +1,8 @@
+# The tailscale extension adds a tailscale0 interface. Without this, kubelet may
+# register the node with its 100.x tailnet IP and all pod traffic would then be
+# tunnelled through Tailscale. Pin node IPs to the LAN.
+machine:
+  kubelet:
+    nodeIP:
+      validSubnets:
+        - ${node_network}

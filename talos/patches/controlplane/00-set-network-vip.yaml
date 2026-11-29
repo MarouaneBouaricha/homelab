@@ -1,0 +1,8 @@
+# Shared virtual IP for the Kubernetes API (https://<vip>:6443). Talos moves it
+# between healthy control plane nodes using etcd leader election.
+machine:
+  network:
+    interfaces:
+      - interface: eth0
+        vip:
+          ip: ${cluster_vip}

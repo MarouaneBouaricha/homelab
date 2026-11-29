@@ -1,0 +1,11 @@
+# Second VM disk (scsi1 -> /dev/sdb, see terraform/cluster/proxmox_nodes.tf)
+# mounted where Longhorn stores replicas.
+#
+# NOTE: `machine.disks` is deprecated since Talos 1.10 in favour of
+# UserVolumeConfig. It is kept here because switching re-partitions the disk
+# and would wipe existing Longhorn replicas. See docs/storage.md.
+machine:
+  disks:
+    - device: /dev/sdb
+      partitions:
+        - mountpoint: /var/lib/longhorn

@@ -1,0 +1,26 @@
+# Tailscale Kubernetes operator: in-cluster subnet router (Connector, see
+# configs/tailscale) and optional exposure of Services on the tailnet.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tailscale-operator
+  namespace: tailscale
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: tailscale-operator
+      version: "1.104.7"
+      sourceRef:
+        kind: HelmRepository
+        name: tailscale
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    # OAuth credentials are read from the operator-oauth Secret (oauth-secret.sops.yaml)
+    operatorConfig:
+      hostname: ${CLUSTER_NAME}-operator

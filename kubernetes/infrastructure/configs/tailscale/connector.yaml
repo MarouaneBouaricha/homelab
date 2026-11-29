@@ -1,0 +1,12 @@
+# In-cluster Tailscale subnet router: makes the node LAN (and therefore the
+# Gateway IP and the Kubernetes API VIP) reachable from any tailnet device.
+# Approve the route once in the Tailscale admin console (or with autoApprovers).
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: atlas-lan
+spec:
+  hostname: ${CLUSTER_NAME}-lan
+  subnetRouter:
+    advertiseRoutes:
+      - ${NODE_NETWORK}

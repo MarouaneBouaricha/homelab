@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: database
+---
+# Shared PostgreSQL cluster managed by CloudNativePG:
+# 1 primary + 2 streaming replicas, automatic failover, WAL archiving to S3.
+# Apps connect to the read-write service: atlas-db-cluster-rw.database.svc:5432
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: atlas-db-cluster
+  namespace: database
+spec:
+  instances: 3
+
+  # One application role per app; passwords come from AWS Secrets Manager
+  # through External Secrets (see roles.yaml). Databases are in databases.yaml.
+  # While External Secrets is parked (MUTED), the two password secrets below
+  # already exist in the cluster.
+  managed:
+    roles:
+      - name: inventory_user
+        ensure: present
+        login: true
+        passwordSecret:
+          name: inventory-db-secret
+      - name: billing_user
+        ensure: present
+        login: true
+        passwordSecret:
+          name: billing-db-secret
+      # MUTED with the wikijs app (its password comes from External Secrets)
+      # - name: wikijs
+      #   ensure: present
+      #   login: true
+      #   passwordSecret:
+      #     name: wikijs-db-secret
+
+  # WAL archiving + base backups through the barman-cloud CNPG-I plugin
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: s3-store
+
+  # Explicitly off: the live cluster had it on, and CNPG's generated PodMonitor
+  # has the same name as the one defined at the bottom of this file.
+  monitoring:
+    enablePodMonitor: false
+
+  storage:
+    storageClass: longhorn-cnpg # 1 Longhorn replica, CNPG replicates itself
+    size: 1Gi
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+  # Spread the 3 instances over different nodes
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: preferred
+---
+# Metrics for kube-prometheus-stack (replaces the deprecated
+# spec.monitoring.enablePodMonitor)
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: atlas-db-cluster
+  namespace: database
+spec:
+  selector:
+    matchLabels:
+      cnpg.io/cluster: atlas-db-cluster
+  podMetricsEndpoints:
+    - port: metrics

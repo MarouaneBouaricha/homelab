@@ -1,0 +1,11 @@
+# Layer 4: applications. Reconciled by clusters/atlas/apps.yaml
+# To add an app: create kubernetes/apps/<app>/<app>.yaml (Namespace,
+# workload, Service, HTTPRoute) and list it here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - linkding/linkding.yaml
+  - uptime-kuma/uptime-kuma.yaml
+  # MUTED (External Secrets parked): both read their DB credentials through ESO
+  # - wikijs/wikijs.yaml
+  # - db-demo/db-demo.yaml

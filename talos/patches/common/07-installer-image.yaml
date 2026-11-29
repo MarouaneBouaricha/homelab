@@ -1,0 +1,8 @@
+# Installer used by `talosctl upgrade`. Without this the talos provider puts in
+# its own default (a stock image of whatever Talos version it ships), and an
+# upgrade would silently drop the extensions from talos/schematic.yaml.
+# Upgrade Talos by bumping talos_version, applying, then running
+# `talosctl upgrade --image <this image>` node by node.
+machine:
+  install:
+    image: ${installer_image}

@@ -90,3 +90,20 @@ backend-config.hcl
 
 # Kilo planning artifacts
 .kilo/
+# ---------------------------------------------------------------------------
+# Homelab-specific
+# ---------------------------------------------------------------------------
+# Local scratch / parked experiments (may contain real credentials)
+.local/
+
+# Cloud credential exports and private keys
+*accessKeys*.csv
+*credentials*.csv
+*.agekey
+age.key
+kubeconfig
+talosconfig
+
+# Rendered/plain secrets that must never be committed (use *.sops.yaml instead)
+*.secret.yaml
+*.dec.yaml

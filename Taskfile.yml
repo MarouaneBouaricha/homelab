@@ -1,0 +1,91 @@
+# https://taskfile.dev  -  `task --list` shows everything
+version: "3"
+
+vars:
+  TF_DIR: terraform/cluster
+  GITHUB_OWNER: MarouaneBouaricha
+  GITHUB_REPO: homelab
+  FLUX_PATH: clusters/atlas
+  AGE_KEY: age.agekey
+
+tasks:
+  # --- Terraform ---------------------------------------------------------------
+  tf:init:
+    desc: Initialise Terraform with the S3 backend
+    dir: "{{.TF_DIR}}"
+    cmds:
+      - terraform init -backend-config=backend-config.hcl
+
+  tf:plan:
+    desc: Plan cluster changes (always check for VM replacements!)
+    dir: "{{.TF_DIR}}"
+    cmds:
+      - terraform plan -var-file=atlas.tfvars
+
+  tf:apply:
+    desc: Create/update VMs, Talos config and bootstrap
+    dir: "{{.TF_DIR}}"
+    cmds:
+      - terraform apply -var-file=atlas.tfvars
+
+  tf:kubeconfig:
+    desc: Write kubeconfig and talosconfig from Terraform outputs
+    dir: "{{.TF_DIR}}"
+    cmds:
+      - mkdir -p ~/.kube ~/.talos
+      - terraform output -raw kubeconfig > ~/.kube/config
+      - terraform output -raw talosconfig > ~/.talos/config
+
+  # --- Flux --------------------------------------------------------------------
+  flux:sops-key:
+    desc: Give Flux the age private key used to decrypt *.sops.yaml
+    preconditions:
+      - test -f {{.AGE_KEY}}
+    cmds:
+      - kubectl create namespace flux-system --dry-run=client -o yaml | kubectl apply -f -
+      - kubectl -n flux-system create secret generic sops-age --from-file=age.agekey={{.AGE_KEY}} --dry-run=client -o yaml | kubectl apply -f -
+
+  flux:bootstrap:
+    desc: Install Flux and point it at clusters/atlas (needs GITHUB_TOKEN)
+    preconditions:
+      - sh: test -n "$GITHUB_TOKEN"
+        msg: export GITHUB_TOKEN first
+    cmds:
+      - flux check --pre
+      - >-
+        flux bootstrap github
+        --owner={{.GITHUB_OWNER}} --repository={{.GITHUB_REPO}}
+        --branch=main --path={{.FLUX_PATH}} --personal
+
+  flux:reconcile:
+    desc: Force a reconcile of every layer
+    cmds:
+      - flux reconcile source git flux-system
+      - flux reconcile kustomization flux-system --with-source
+
+  flux:status:
+    desc: Show the state of every layer and release
+    cmds:
+      - flux get kustomizations
+      - flux get helmreleases -A
+
+  # --- Secrets -----------------------------------------------------------------
+  sops:encrypt:
+    desc: Encrypt every *.sops.yaml that is still plain text
+    cmds:
+      - |
+        find kubernetes clusters -name '*.sops.yaml' | while read -r f; do
+          grep -q '^sops:' "$f" || { echo "encrypting $f"; sops --encrypt --in-place "$f"; }
+        done
+
+  # --- Quality -----------------------------------------------------------------
+  validate:
+    desc: Render and schema-check all manifests, check Terraform formatting
+    cmds:
+      - bash scripts/validate.sh
+      - terraform fmt -check -recursive terraform
+
+  diagrams:
+    desc: Render docs/diagrams/*.d2 to SVG (hand-drawn style)
+    cmds:
+      - for f in docs/diagrams/*.d2; do d2 "$f" "${f%.d2}.svg"; done
