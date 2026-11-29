@@ -20,8 +20,22 @@ age key (only manual secret) --> Flux decrypts aws-credentials.sops.yaml
 [`.sops.yaml`](../.sops.yaml) encrypts only `data`/`stringData` of files named
 `*.sops.yaml`, so diffs stay readable.
 
+One-time setup (the private key never enters git; `*.agekey` is ignored):
+
 ```bash
-sops kubernetes/infrastructure/controllers/external-secrets/aws-credentials.sops.yaml  # edit in place
+age-keygen -o age.agekey            # prints the public key
+# put that public key in .sops.yaml as the `age:` recipient
+export SOPS_AGE_KEY_FILE=$PWD/age.agekey   # so sops can decrypt
+task flux:sops-key                  # give Flux the same key (sops-age Secret)
+```
+
+Back up `age.agekey` in a password manager: without it the encrypted files
+cannot be read, and Flux cannot reconcile the controllers layer.
+
+Day to day:
+
+```bash
+sops edit kubernetes/infrastructure/controllers/external-secrets/aws-credentials.sops.yaml  # decrypts to an editor, re-encrypts on save
 task sops:encrypt   # encrypt every *.sops.yaml that is still plain text
 ```
 

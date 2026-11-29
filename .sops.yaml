@@ -1,7 +1,9 @@
 # SOPS rules: only data/stringData of *.sops.yaml files under kubernetes/ are
 # encrypted, so metadata stays readable in diffs.
-# Replace the recipient with YOUR age public key (age-keygen -y age.agekey).
+# Recipient: public half of age.agekey (git-ignored). Show it with: age-keygen -y age.agekey
 creation_rules:
-  - path_regex: kubernetes/.*\.sops\.ya?ml$
+  # [/\\] matches both separators: sops matches the absolute path, which
+  # uses backslashes on Windows.
+  - path_regex: kubernetes[/\\].*\.sops\.ya?ml$
     encrypted_regex: ^(data|stringData)$
-    age: age1replacewithyourpublickeyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    age: age15m5n57058thsy9apqg9rurr8cqp7uqpn7egal6fp5wu0umz50uuqs7dzj5
