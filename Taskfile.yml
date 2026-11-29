@@ -52,6 +52,8 @@ tasks:
         msg: export GITHUB_TOKEN first
     cmds:
       - flux check --pre
+      # The CLI version decides the Flux version installed: use Flux 2.9.x on
+      # Kubernetes 1.34 (2.10+ needs >= 1.35). Check with `flux version --client`.
       # Commits made by bootstrap use your git identity instead of "Flux"
       - >-
         flux bootstrap github

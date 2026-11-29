@@ -101,6 +101,15 @@ plain manifests. This is how it was brought under Flux (November 2026).
    installer image, and ran the Cilium bootstrap Job, which only installed the
    Gateway API CRDs because the `cilium` Helm release already existed.
    Take an etcd snapshot first: `talosctl -n <cp-ip> etcd snapshot .local/etcd.db`.
+   **Kubernetes upgrade** (done): the cluster ran 1.32.0 (EOL), and current
+   Flux needs a recent Kubernetes (Flux 2.10 wants >= 1.35, 2.9 >= 1.34).
+   Talos 1.11 runs up to 1.34, so it went one minor at a time:
+   `talosctl upgrade-k8s --to 1.33.13`, then `--to 1.34.13` (dry-run first,
+   etcd snapshot before each). No node reboots; control-plane pods and kubelets
+   restart, and CNPG briefly reports a plugin error while the API server comes
+   back. The finished `cilium-bootstrap` Job had to be deleted before each run
+   (now handled by `ttlSecondsAfterFinished`). Flux 2.9 is bootstrapped; going
+   to Kubernetes 1.35 (and Flux 2.10) needs a Talos upgrade first.
 2. **Versions match**: every chart pinned here ships the version already
    running (cert-manager v1.21.2, Longhorn v1.12.1, CNPG 1.30.1, barman plugin
    v0.15.1), so adoption changes ownership, not software. Cilium goes from chart
