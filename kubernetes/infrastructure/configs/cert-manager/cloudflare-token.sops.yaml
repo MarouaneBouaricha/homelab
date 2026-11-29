@@ -12,7 +12,7 @@ metadata:
     namespace: cert-manager
 type: Opaque
 stringData:
-    api-token: ENC[AES256_GCM,data:R6JO2Ts20PFXMA==,iv:02IvdF/4B5GF2SELFe34bt6hZoIi3dVMMPxPXuLXVmI=,tag:69RQYMMicuMi5mvCV4orkw==,type:str]
+    api-token: ENC[AES256_GCM,data:2BWmbyd/VRZPyt9FAAMlBddIn3UJsJ9P62/XbiApsEfxBigFNYVloSPIWgkKsbQHVPH18Og=,iv:d5g2l9pXutDvuV/u1bMrn1BbvrusazG2n3PDegTfLxk=,tag:bJzNF0w+UW0IW3n6hhlfEA==,type:str]
 sops:
     age:
         - enc: |
@@ -25,6 +25,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age15m5n57058thsy9apqg9rurr8cqp7uqpn7egal6fp5wu0umz50uuqs7dzj5
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-11-29T19:39:56Z"
-    mac: ENC[AES256_GCM,data:8f97rQKeid8hrbsH+4zvB3oVDbkxlnnB8xBaNWOiRd5mObWqLCzjoFap3uqrBZm8XnvctS3A50xmanKg2LciWvPyfXGAzQcoIuI2MYdqrA91Ex+oMwL63myZjqmLWlXh3unugSbpeAu3jJADwmnc8fTaB9/jHVzZHYMoro2X9Dw=,iv:S77ZRjpfZhffQUztNG7m2ypz5CcU+k6Eq/x0DzE0s3E=,tag:ecp24ynNkuBBUTG2viS2UQ==,type:str]
+    lastmodified: "2026-11-29T19:45:29Z"
+    mac: ENC[AES256_GCM,data:Wr9KE/HW6/nUbvq7zxmf+WU7to0kMNBEy0xXhzoWfBpWrk10q81f+jhpP6rMZGQwyOEGVB0OYPnpgpYHZaurCmL82fdObCsrpUi3RhPEKTmXoD/63+dhYF8jzrnKrid0MKtkU1jQB9ecABoTfi8jkd0oDWN1xjS1KVvm7JFKhNg=,iv:ponHD6paZt1aOgp33uKzNETkEyAqKF2L9B9a55M5kI4=,tag:MlsAZEaMN/Mgf4+16CyQOQ==,type:str]
     version: 3.13.3
