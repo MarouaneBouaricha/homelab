@@ -73,6 +73,7 @@ Full walkthrough, prerequisites and the list of secrets to create:
 
 - [Architecture](docs/architecture.md): layers, dependency graph, design choices
 - [Bootstrap](docs/bootstrap.md): from an empty Proxmox host to a running cluster
+- [Day-2 operations](docs/operations.md): daily checks, changes, SOPS secrets, upgrades, backups, troubleshooting
 - [Networking](docs/networking.md): Cilium, L2 LB, Gateway API, Tailscale
 - [Storage and databases](docs/storage.md): Longhorn, CloudNativePG, backups
 - [Secrets](docs/secrets.md): SOPS + age and External Secrets
