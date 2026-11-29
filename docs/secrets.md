@@ -29,6 +29,9 @@ age key (only manual secret) --> Flux decrypts aws-credentials.sops.yaml
 
 ## Working with SOPS
 
+Step by step (decrypt, edit, add a secret, rotate the age key, lost-key
+recovery): [operations.md](operations.md#secrets-with-sops).
+
 [`.sops.yaml`](../.sops.yaml) encrypts only `data`/`stringData` of files named
 `*.sops.yaml`, so diffs stay readable.
 

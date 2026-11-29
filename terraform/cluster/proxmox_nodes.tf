@@ -70,6 +70,12 @@ resource "proxmox_virtual_environment_vm" "control_plane" {
       }
     }
   }
+
+  # The image only matters when a VM is created. Talos is upgraded in place
+  # (talosctl upgrade), so a new talos_version must not recreate the OS disk.
+  lifecycle {
+    ignore_changes = [disk[0].file_id]
+  }
 }
 
 // ==============================================================================
@@ -137,5 +143,11 @@ resource "proxmox_virtual_environment_vm" "worker" {
         gateway = var.cluster_node_network_gateway
       }
     }
+  }
+
+  # The image only matters when a VM is created. Talos is upgraded in place
+  # (talosctl upgrade), so a new talos_version must not recreate the OS disk.
+  lifecycle {
+    ignore_changes = [disk[0].file_id]
   }
 }
