@@ -7,6 +7,11 @@
 ipam:
   mode: kubernetes
 
+# VXLAN overlay (Cilium's default, written out so a default change upstream
+# can't silently switch the datapath of the running cluster)
+routingMode: tunnel
+tunnelProtocol: vxlan
+
 # Talos runs without kube-proxy (talos/patches/common/04-disable-kubeproxy.yaml)
 kubeProxyReplacement: true
 # KubePrism: node-local, highly available endpoint for the API server

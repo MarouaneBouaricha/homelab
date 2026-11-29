@@ -90,32 +90,57 @@ reconciles the layers in order. When `apps` is Ready:
 
 ## Adopting the existing (hand-built) cluster
 
-The running cluster predates this layout: cert-manager, Longhorn and
-CloudNativePG were installed from plain manifests, and External Secrets and
-Cilium with Helm. Before bootstrapping Flux on it:
+The running cluster predates this layout. Flux was never installed; Cilium and
+External Secrets came from Helm, cert-manager, Longhorn and CloudNativePG from
+plain manifests. This is how it was brought under Flux (November 2026).
 
-1. **Terraform state**: the worker VMs were renamed in code. A `moved` block
-   handles it, so just check `task tf:plan` shows **no replacements**. Pin
-   `talos_schematic_id` to the current image ID in `atlas.tfvars`.
-2. **Node IPs**: the nodes currently register their Tailscale `100.x` address.
-   Applying the new Talos config (`common/06-pin-node-ip.yaml`) moves kubelet and
-   etcd to the LAN. Apply to workers first, then the control plane, and
-   check `kubectl get nodes -o wide` between each.
-3. **Helm adoption**: Helm refuses to take over objects it didn't create. For
-   each manifest-installed component (`cert-manager`, `longhorn`,
-   `cloudnative-pg`), either reinstall it or label and annotate its objects:
+1. **Terraform** (done): the worker rename is covered by a `moved` block and
+   `talos_schematic_id` pins the existing image, so `task tf:plan` showed
+   `0 to add, 5 to change, 0 to destroy`. The apply pinned kubelet and etcd to
+   the LAN (nodes had registered their Tailscale `100.x` IPs), pinned the
+   installer image, and ran the Cilium bootstrap Job, which only installed the
+   Gateway API CRDs because the `cilium` Helm release already existed.
+   Take an etcd snapshot first: `talosctl -n <cp-ip> etcd snapshot .local/etcd.db`.
+   **Kubernetes upgrade** (done): the cluster ran 1.32.0 (EOL), and current
+   Flux needs a recent Kubernetes (Flux 2.10 wants >= 1.35, 2.9 >= 1.34).
+   Talos 1.11 runs up to 1.34, so it went one minor at a time:
+   `talosctl upgrade-k8s --to 1.33.13`, then `--to 1.34.13` (dry-run first,
+   etcd snapshot before each). No node reboots; control-plane pods and kubelets
+   restart, and CNPG briefly reports a plugin error while the API server comes
+   back. The finished `cilium-bootstrap` Job had to be deleted before each run
+   (now handled by `ttlSecondsAfterFinished`). Flux 2.9 is bootstrapped; going
+   to Kubernetes 1.35 (and Flux 2.10) needs a Talos upgrade first.
+2. **Versions match**: every chart pinned here ships the version already
+   running (cert-manager v1.21.2, Longhorn v1.12.1, CNPG 1.30.1, barman plugin
+   v0.15.1), so adoption changes ownership, not software. Cilium goes from chart
+   1.20.1 to 1.20.5 and gains Envoy, Gateway API and Hubble (pods roll once).
+3. **Helm adoption**: Helm refuses to install over objects it didn't create.
+   [`scripts/helm-adopt.sh`](../scripts/helm-adopt.sh) renders a chart the way
+   Flux will and marks exactly the objects that already exist as owned by the
+   release. Run it with `--dry-run` first:
 
    ```bash
-   # example for cert-manager; repeat with the release name/namespace of each
-   kubectl get all,cm,secret,sa,role,rolebinding,clusterrole,clusterrolebinding,crd,mutatingwebhookconfiguration,validatingwebhookconfiguration \
-     -A -l app.kubernetes.io/instance=cert-manager -o name | while read r; do
-       kubectl label  "$r" app.kubernetes.io/managed-by=Helm --overwrite
-       kubectl annotate "$r" meta.helm.sh/release-name=cert-manager meta.helm.sh/release-namespace=cert-manager --overwrite
-     done
+   scripts/helm-adopt.sh cert-manager cert-manager https://charts.jetstack.io cert-manager v1.21.2 -- --set crds.enabled=true
+   scripts/helm-adopt.sh longhorn longhorn-system https://charts.longhorn.io longhorn 1.12.1
+   scripts/helm-adopt.sh cloudnative-pg cnpg-system https://cloudnative-pg.github.io/charts cloudnative-pg 0.29.1
+   scripts/helm-adopt.sh plugin-barman-cloud cnpg-system https://cloudnative-pg.github.io/charts plugin-barman-cloud 0.8.1
    ```
 
-   Longhorn's data survives a chart reinstall as long as the
-   `longhorn-system` namespace and its CRDs are kept.
-4. **Leftovers to delete by hand** once Flux is green: the old
+   Cilium needs nothing: Flux upgrades the existing `cilium` release in place.
+4. **CNPG and barman name differently**: the manifests run
+   `cnpg-controller-manager` and `barman-cloud`, the charts `cloudnative-pg` and
+   `plugin-barman-cloud`. The charts start their own deployment next to the old
+   one (same leader-election lease, same version, Postgres pods untouched).
+   Once both HelmReleases are Ready, delete the old ones:
+   `kubectl -n cnpg-system delete deploy cnpg-controller-manager barman-cloud`
+   (plus their now-unused ServiceAccount/RBAC).
+5. **Safety nets**: stateful HelmReleases (Longhorn, CNPG, barman) carry
+   `kustomize.toolkit.fluxcd.io/prune: disabled`, so removing them from git
+   never triggers a `helm uninstall`. CNPG, barman and cert-manager CRDs are
+   annotated `helm.sh/resource-policy: keep`; Longhorn refuses to uninstall
+   while its `deleting-confirmation-flag` setting is `false`.
+6. **Leftovers to delete by hand** once Flux is green: the old
    `ClusterSecretStore`s `aws-secretsmanager` and `aws-secretsmanager-store`,
-   the `reflector` release, and the `apps` and `observability` namespaces.
+   the `reflector` release, and the empty `apps` and `observability` namespaces.
+   External Secrets itself stays installed but unmanaged while it is parked
+   (see [secrets.md](secrets.md)).

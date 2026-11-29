@@ -9,7 +9,7 @@ proxmox_node_name      = "server1"
 proxmox_network_bridge = "vmbr0"
 
 talos_version      = "v1.11.3"
-kubernetes_version = "1.32.0"
+kubernetes_version = "1.34.13"
 # Pin an existing image so running VMs are not recreated. Omit for a fresh
 # cluster: the ID is then built from talos/schematic.yaml.
 # talos_schematic_id = "077514df2c1b6436460bc60faabc976687b16193b8a1290fda4366c69024fec2"

@@ -73,7 +73,7 @@ variable "talos_schematic_id" {
 variable "kubernetes_version" {
   description = "Kubernetes version deployed by Talos."
   type        = string
-  default     = "1.32.0"
+  default     = "1.34.13"
 }
 
 variable "cilium_version" {

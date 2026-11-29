@@ -3,6 +3,10 @@ kind: HelmRelease
 metadata:
   name: cloudnative-pg
   namespace: cnpg-system
+  annotations:
+    # Stateful: never let Flux garbage-collect this release (that would be a
+    # `helm uninstall`). Remove it from the cluster by hand if ever needed.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   interval: 1h
   chart:
@@ -28,6 +32,10 @@ kind: HelmRelease
 metadata:
   name: plugin-barman-cloud
   namespace: cnpg-system
+  annotations:
+    # Stateful: never let Flux garbage-collect this release (that would be a
+    # `helm uninstall`). Remove it from the cluster by hand if ever needed.
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   interval: 1h
   dependsOn:
