@@ -45,6 +45,10 @@ cluster:
           namespace: kube-system
         spec:
           backoffLimit: 20
+          # A finished Job's template is immutable, and `talosctl upgrade-k8s`
+          # re-applies every inline manifest: let the Job delete itself so the
+          # next upgrade can recreate it (it is a no-op once Cilium exists).
+          ttlSecondsAfterFinished: 600
           template:
             spec:
               serviceAccountName: cilium-bootstrap
@@ -63,7 +67,7 @@ cluster:
                             operator: Exists
               containers:
                 - name: bootstrap
-                  image: alpine/k8s:1.32.13
+                  image: alpine/k8s:1.34.13 # kubectl/helm; keep within one minor of kubernetes_version
                   env:
                     # KubePrism: node-local API load balancer (common/00-enable-kubeprism)
                     - name: KUBERNETES_SERVICE_HOST
