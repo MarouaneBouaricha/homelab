@@ -20,14 +20,15 @@ spec:
     name: atlas-db-cluster
   name: billing-db
   owner: billing_user
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Database
-metadata:
-  name: wikijs
-  namespace: database
-spec:
-  cluster:
-    name: atlas-db-cluster
-  name: wikijs
-  owner: wikijs
+# MUTED with the wikijs app (its owner role is muted in cluster.yaml)
+# ---
+# apiVersion: postgresql.cnpg.io/v1
+# kind: Database
+# metadata:
+#   name: wikijs
+#   namespace: database
+# spec:
+#   cluster:
+#     name: atlas-db-cluster
+#   name: wikijs
+#   owner: wikijs

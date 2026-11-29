@@ -1,5 +1,17 @@
 # Secrets
 
+> **Status: External Secrets is parked.** Every manifest that needs ESO or
+> AWS Secrets Manager is commented out of its Flux kustomization and marked
+> `MUTED` (`grep -rn MUTED kubernetes`). While it is parked:
+> - CNPG role passwords and backup credentials use secrets that already exist
+>   in the cluster (`inventory-db-secret`, `billing-db-secret`, `s3-credentials`).
+> - No Cloudflare token, so Let's Encrypt certificates are not issued.
+> - Longhorn S3 backups, wiki.js and the DB demo are off.
+> - The Tailscale operator is off until its OAuth client is filled in.
+>
+> To turn it back on, uncomment the `MUTED` entries and create the AWS entries
+> listed below.
+
 Two tools, each with a clear job:
 
 | | SOPS + age | External Secrets (ESO) |

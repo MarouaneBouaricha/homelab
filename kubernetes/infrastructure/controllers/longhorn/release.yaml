@@ -31,7 +31,8 @@ spec:
       defaultClass: true
       defaultClassReplicaCount: 2
       reclaimPolicy: Delete
-    # Volume backups to S3 (credentials: configs/longhorn/backup-credentials.yaml)
-    defaultBackupStore:
-      backupTarget: s3://${LONGHORN_BACKUP_BUCKET}@${AWS_REGION}/
-      backupTargetCredentialSecret: longhorn-backup-credentials
+    # MUTED with External Secrets: volume backups to S3 need the credentials in
+    # configs/longhorn/backups.yaml. Uncomment both together.
+    # defaultBackupStore:
+    #   backupTarget: s3://${LONGHORN_BACKUP_BUCKET}@${AWS_REGION}/
+    #   backupTargetCredentialSecret: longhorn-backup-credentials

@@ -1,0 +1,42 @@
+# MUTED: not listed in configs/kustomization.yaml while External Secrets is parked.
+# S3 credentials for Longhorn volume backups.
+# AWS Secrets Manager: homelab/longhorn-backup -> {"access-key-id": "...", "secret-access-key": "..."}
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: longhorn-backup-credentials
+  namespace: longhorn-system
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: longhorn-backup-credentials
+    template:
+      data:
+        AWS_ACCESS_KEY_ID: "{{ .accessKeyId }}"
+        AWS_SECRET_ACCESS_KEY: "{{ .secretAccessKey }}"
+  data:
+    - secretKey: accessKeyId
+      remoteRef:
+        key: homelab/longhorn-backup
+        property: access-key-id
+    - secretKey: secretAccessKey
+      remoteRef:
+        key: homelab/longhorn-backup
+        property: secret-access-key
+---
+# Nightly backup of every volume in the "default" group, 7 kept
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: nightly-backup
+  namespace: longhorn-system
+spec:
+  task: backup
+  cron: "0 3 * * *"
+  groups:
+    - default
+  retain: 7
+  concurrency: 1

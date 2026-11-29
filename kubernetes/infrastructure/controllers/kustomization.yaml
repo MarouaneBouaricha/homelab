@@ -6,7 +6,12 @@ resources:
   - cilium
   - cert-manager
   - longhorn
-  - external-secrets
+  # MUTED: External Secrets is parked (it was a test); the live install is left
+  # as is and not managed by Flux. Re-enable together with the ESO entries in
+  # configs/, databases/ and apps/ (grep "MUTED") once AWS is set up.
+  # - external-secrets
   - cloudnative-pg
   - reloader
-  - tailscale-operator
+  # MUTED: needs a real Tailscale OAuth client in oauth-secret.sops.yaml first;
+  # with placeholder values the operator crash-loops and blocks every layer.
+  # - tailscale-operator

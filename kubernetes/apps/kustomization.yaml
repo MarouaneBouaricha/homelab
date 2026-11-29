@@ -6,5 +6,6 @@ kind: Kustomization
 resources:
   - linkding/linkding.yaml
   - uptime-kuma/uptime-kuma.yaml
-  - wikijs/wikijs.yaml
-  - db-demo/db-demo.yaml
+  # MUTED (External Secrets parked): both read their DB credentials through ESO
+  # - wikijs/wikijs.yaml
+  # - db-demo/db-demo.yaml

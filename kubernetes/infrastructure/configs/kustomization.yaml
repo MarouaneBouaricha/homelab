@@ -5,9 +5,12 @@ kind: Kustomization
 resources:
   - cilium/load-balancer.yaml
   - cilium/hubble-ui.yaml
-  - external-secrets/cluster-secret-store.yaml
-  - cert-manager/cloudflare-token.yaml
   - cert-manager/cluster-issuers.yaml
   - gateway/gateway.yaml
   - longhorn/longhorn.yaml
-  - tailscale/connector.yaml
+  # MUTED (External Secrets parked, see controllers/kustomization.yaml):
+  # - external-secrets/cluster-secret-store.yaml
+  # - cert-manager/cloudflare-token.yaml   # DNS-01 token: no Let's Encrypt certs until it exists
+  # - longhorn/backups.yaml                # S3 credentials + nightly backup job
+  # MUTED with the tailscale-operator (its CRD comes from that chart):
+  # - tailscale/connector.yaml

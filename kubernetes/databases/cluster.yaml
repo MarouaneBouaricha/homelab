@@ -16,6 +16,8 @@ spec:
 
   # One application role per app; passwords come from AWS Secrets Manager
   # through External Secrets (see roles.yaml). Databases are in databases.yaml.
+  # While External Secrets is parked (MUTED), the two password secrets below
+  # already exist in the cluster.
   managed:
     roles:
       - name: inventory_user
@@ -28,11 +30,12 @@ spec:
         login: true
         passwordSecret:
           name: billing-db-secret
-      - name: wikijs
-        ensure: present
-        login: true
-        passwordSecret:
-          name: wikijs-db-secret
+      # MUTED with the wikijs app (its password comes from External Secrets)
+      # - name: wikijs
+      #   ensure: present
+      #   login: true
+      #   passwordSecret:
+      #     name: wikijs-db-secret
 
   # WAL archiving + base backups through the barman-cloud CNPG-I plugin
   plugins:
@@ -40,6 +43,11 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: s3-store
+
+  # Explicitly off: the live cluster had it on, and CNPG's generated PodMonitor
+  # has the same name as the one defined at the bottom of this file.
+  monitoring:
+    enablePodMonitor: false
 
   storage:
     storageClass: longhorn-cnpg # 1 Longhorn replica, CNPG replicates itself

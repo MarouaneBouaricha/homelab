@@ -8,12 +8,14 @@ spec:
   retentionPolicy: 14d
   configuration:
     destinationPath: s3://${CNPG_BACKUP_BUCKET}/backups/
+    # s3-credentials exists in the cluster (created by hand). With External
+    # Secrets back on, switch to cnpg-backup-credentials (backup-credentials.yaml).
     s3Credentials:
       accessKeyId:
-        name: cnpg-backup-credentials
+        name: s3-credentials
         key: ACCESS_KEY_ID
       secretAccessKey:
-        name: cnpg-backup-credentials
+        name: s3-credentials
         key: ACCESS_SECRET_KEY
     wal:
       compression: gzip
@@ -35,30 +37,3 @@ spec:
   method: plugin
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io
----
-# AWS Secrets Manager: homelab/cnpg-backup -> {"access-key-id": "...", "secret-access-key": "..."}
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: cnpg-backup-credentials
-  namespace: database
-spec:
-  refreshInterval: 1h
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: aws-secrets-manager
-  target:
-    name: cnpg-backup-credentials
-    template:
-      metadata:
-        labels:
-          cnpg.io/reload: "true" # CNPG picks up rotated credentials
-  data:
-    - secretKey: ACCESS_KEY_ID
-      remoteRef:
-        key: homelab/cnpg-backup
-        property: access-key-id
-    - secretKey: ACCESS_SECRET_KEY
-      remoteRef:
-        key: homelab/cnpg-backup
-        property: secret-access-key
