@@ -12,6 +12,7 @@ FLUX_PATHS=(
   kubernetes/infrastructure/controllers
   kubernetes/infrastructure/configs
   kubernetes/observability
+  kubernetes/observability-configs
   kubernetes/databases
   kubernetes/apps
 )

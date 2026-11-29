@@ -24,6 +24,32 @@ and etcd isn't a pod. So:
 - the chart scrapes etcd by IP (`CONTROLPLANE_IP:2381`) and kube-proxy
   monitoring is off (Cilium replaces it).
 
+## Watching Flux itself
+
+Problems in the GitOps pipeline should be visible before a health check times
+out:
+
+- **Commit status on GitHub**: Flux posts each layer's result to the commit it
+  applied (`kubernetes/infrastructure/configs/flux/commit-status.yaml`), so a
+  commit shows a check or cross per layer within seconds. It needs a
+  fine-grained GitHub token with *Commit statuses: Read and write* on this repo
+  in `flux/github-token.sops.yaml` (`sops edit` it).
+- **Alerts**: kube-state-metrics exports every Flux object as
+  `gotk_resource_info{ready, suspended}`; `kubernetes/observability-configs/flux-alerts.yaml`
+  fires `FluxReconciliationFailing` (not ready for 5m), `FluxReconciliationStuck`
+  (reconciling for 15m, usually a health check waiting on something that will
+  never be ready) and `FluxResourceSuspended` (2h). No Alertmanager receiver is
+  configured yet, so they show in Alertmanager / Grafana only.
+- **Faster feedback in Flux**: layers time out after 5 minutes (15 for the
+  ones waiting on large HelmReleases) and retry every minute, and a new commit
+  cancels a health check still running for an older one.
+- **Live view** while changing things:
+
+  ```bash
+  flux get kustomizations --watch
+  flux events --watch --types=Warning
+  ```
+
 ## Adding metrics and dashboards
 
 - Prometheus picks up **any** `ServiceMonitor`/`PodMonitor`/`PrometheusRule`

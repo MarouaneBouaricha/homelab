@@ -1,0 +1,27 @@
+# Flux reports every layer's result back to GitHub as a commit status, so each
+# commit on GitHub shows a check or cross per layer within seconds of being
+# reconciled, instead of finding out after a health check times out.
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Provider
+metadata:
+  name: github-status
+  namespace: flux-system
+spec:
+  type: github
+  address: https://github.com/MarouaneBouaricha/homelab
+  secretRef:
+    name: github-token # token key, see github-token.sops.yaml
+---
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: github-status
+  namespace: flux-system
+spec:
+  providerRef:
+    name: github-status
+  # info, so successes are reported too (a commit status needs both outcomes)
+  eventSeverity: info
+  eventSources:
+    - kind: Kustomization
+      name: "*"

@@ -1,0 +1,27 @@
+# GitHub token Flux uses to set commit statuses (flux/commit-status.yaml).
+# Fine-grained personal access token, repository MarouaneBouaricha/homelab
+# only, permission "Commit statuses: Read and write". Nothing else.
+# Fill it in with: sops edit kubernetes/infrastructure/configs/flux/github-token.sops.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+    name: github-token
+    namespace: flux-system
+type: Opaque
+stringData:
+    token: ENC[AES256_GCM,data:ospTDleqyc4xXQ==,iv:7uvbFFQCfGmwCn6KdEal/JjY4OMUwNxCyERcr+Bx+lo=,tag:xsEmPJhr1ufaW0AM7f2Rzg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBuTDNJZmVrZTliblA1bjFC
+            MEJFZjlWTEpOK2p4VVNkN09oOXlzcFVBc1ZjCk1xSEc3SHNFdjhFQWVFalFlelB6
+            TEt3WWdUdXV1Q2hmRk5ZaUJRc0dtNFEKLS0tIDJRZEVZS1ZnL0VaRUZ6VTZVaW9x
+            STY1Ykp0ZnVCallBUmRERzlDUHpheEkK+FQtq8UD4oBoy50rz143XOeNBo5U+Ltq
+            8y7r+TMToUlX6kNP/AnmQOQQzJeNykNIVtjKRUuelZugGOtvtV5hVw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age15m5n57058thsy9apqg9rurr8cqp7uqpn7egal6fp5wu0umz50uuqs7dzj5
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-29T20:34:05Z"
+    mac: ENC[AES256_GCM,data:L9EpZ75EEyp2P3XCXRzI05O4kywHcpZ0hyfzvEeZE+ASmThijvHXSr75+um+tV1XVd53wrEubNmSKiEZ0pq6D6fMQaHZbPvhxlmgksNYcDVedGSppapHDY1PO1FtiWpI05iksTGY76/ZjwjD578KXdzbLe3wQE9OiQRwxxwmSd4=,iv:LHLYsU3dnct/ESw40XGko/LCB54qiOV586HzIN0g0Sg=,tag:Cn1YHUhSP+pmo/Pfivid1g==,type:str]
+    version: 3.13.3

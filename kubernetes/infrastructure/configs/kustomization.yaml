@@ -9,6 +9,9 @@ resources:
   - cert-manager/cloudflare-token.sops.yaml
   - cert-manager/cluster-issuers.yaml
   - gateway/gateway.yaml
+  # Flux posts each layer's result to GitHub as a commit status
+  - flux/github-token.sops.yaml
+  - flux/commit-status.yaml
   - longhorn/longhorn.yaml
   # MUTED (External Secrets parked, see controllers/kustomization.yaml):
   # - external-secrets/cluster-secret-store.yaml
