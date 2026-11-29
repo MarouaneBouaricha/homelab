@@ -18,12 +18,15 @@ spec:
         name: cnpg
   install:
     crds: CreateReplace
+    # Never auto-remediate: a failed install would be "fixed" with helm uninstall
     remediation:
-      retries: 3
+      retries: 0
   upgrade:
     crds: CreateReplace
+    # Never auto-rollback: downgrades are unsupported/disruptive here. A failed
+    # release stops and waits for a human (flux reconcile hr <name> --force).
     remediation:
-      retries: 3
+      retries: 0
 ---
 # CNPG-I plugin for WAL archiving and base backups to object storage
 # (replaces the deprecated in-tree barmanObjectStore).
@@ -51,9 +54,12 @@ spec:
         name: cnpg
   install:
     crds: CreateReplace
+    # Never auto-remediate: a failed install would be "fixed" with helm uninstall
     remediation:
-      retries: 3
+      retries: 0
   upgrade:
     crds: CreateReplace
+    # Never auto-rollback: downgrades are unsupported/disruptive here. A failed
+    # release stops and waits for a human (flux reconcile hr <name> --force).
     remediation:
-      retries: 3
+      retries: 0

@@ -9,6 +9,7 @@ metadata:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   interval: 1h
+  timeout: 15m # first install/adoption and Cilium rollouts exceed Helm's 5m default
   chart:
     spec:
       chart: longhorn
@@ -17,11 +18,14 @@ spec:
         kind: HelmRepository
         name: longhorn
   install:
+    # Never auto-remediate: a failed install would be "fixed" with helm uninstall
     remediation:
-      retries: 3
+      retries: 0
   upgrade:
+    # Never auto-rollback: downgrades are unsupported/disruptive here. A failed
+    # release stops and waits for a human (flux reconcile hr <name> --force).
     remediation:
-      retries: 3
+      retries: 0
   values:
     # The pre-upgrade hook Job does not play well with GitOps reconciles
     preUpgradeChecker:

@@ -139,6 +139,15 @@ plain manifests. This is how it was brought under Flux (November 2026).
    never triggers a `helm uninstall`. CNPG, barman and cert-manager CRDs are
    annotated `helm.sh/resource-policy: keep`; Longhorn refuses to uninstall
    while its `deleting-confirmation-flag` setting is `false`.
+
+   Those nets were needed: on the first bootstrap the Longhorn adoption took
+   longer than Helm's 5m default timeout, the "failed" install was remediated
+   with `helm uninstall`, and only Longhorn's confirmation flag stopped it (the
+   release was left in `uninstalling`, nothing was deleted). Cilium's upgrade
+   also timed out although it had succeeded. Since then Longhorn and Cilium
+   have `timeout: 15m`, and Longhorn, Cilium, CNPG and barman use
+   `remediation.retries: 0` for install and upgrade: a failed release stops
+   and waits instead of being uninstalled or rolled back.
 6. **Leftovers to delete by hand** once Flux is green: the old
    `ClusterSecretStore`s `aws-secretsmanager` and `aws-secretsmanager-store`,
    the `reflector` release, and the empty `apps` and `observability` namespaces.
