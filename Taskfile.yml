@@ -90,6 +90,8 @@ tasks:
       - terraform fmt -check -recursive terraform
 
   diagrams:
-    desc: Render docs/diagrams/*.d2 to SVG (hand-drawn style)
+    desc: Export docs/diagrams/*.excalidraw to PNG (needs Node and a local Chrome)
+    dir: scripts/diagrams
     cmds:
-      - for f in docs/diagrams/*.d2; do d2 "$f" "${f%.d2}.svg"; done
+      - npm ci --no-audit --no-fund
+      - node export.mjs

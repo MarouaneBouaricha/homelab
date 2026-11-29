@@ -5,7 +5,7 @@ platforms are built: immutable OS, infrastructure as code, everything in Git,
 nothing applied by hand. This repo is both the source of truth for the cluster
 and a write-up of what I learned building it.
 
-![Architecture](docs/diagrams/architecture.svg)
+![Architecture](docs/diagrams/architecture.png)
 
 ## Stack
 
@@ -52,7 +52,7 @@ docs/                  how and why, with diagrams and ADRs
 3. **Flux** is bootstrapped once on [`clusters/atlas`](clusters/atlas) and from
    then on applies everything else in dependency order:
 
-![Flux layers](docs/diagrams/flux-layers.svg)
+![Flux layers](docs/diagrams/flux-layers.png)
 
 Apps get a subdomain on one shared Gateway (`links.`, `status.`, `wiki.`,
 `grafana.`...). The Gateway's IP is announced on the LAN by Cilium and reached
@@ -78,3 +78,4 @@ Full walkthrough, prerequisites and the list of secrets to create:
 - [Secrets](docs/secrets.md): SOPS + age and External Secrets
 - [Observability](docs/observability.md): metrics, logs, dashboards
 - [Decision records](docs/adr): why each tool was chosen
+- [Diagrams](docs/diagrams/README.md): how to edit and re-export them

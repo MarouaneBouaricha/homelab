@@ -1,6 +1,6 @@
 # Bootstrap: from an empty Proxmox host to a running cluster
 
-![Bootstrap sequence](diagrams/bootstrap.svg)
+![Bootstrap sequence](diagrams/bootstrap.png)
 
 ## 0. Prerequisites
 

@@ -107,3 +107,6 @@ talosconfig
 # Rendered/plain secrets that must never be committed (use *.sops.yaml instead)
 *.secret.yaml
 *.dec.yaml
+
+# Diagram exporter dependencies (scripts/diagrams)
+node_modules/
