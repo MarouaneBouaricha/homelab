@@ -29,6 +29,9 @@ locals {
 locals {
   talos_schematic_id = coalesce(var.talos_schematic_id, try(talos_image_factory_schematic.this[0].id, null))
   talos_image_url    = "https://factory.talos.dev/image/${local.talos_schematic_id}/${var.talos_version}/nocloud-amd64.raw.gz"
+  # Used by `talosctl upgrade`: must carry the same schematic, or the
+  # extensions (tailscale, iscsi-tools...) disappear on the next upgrade.
+  talos_installer_image = "factory.talos.dev/nocloud-installer/${local.talos_schematic_id}:${var.talos_version}"
 }
 
 // ==============================================================================
@@ -49,6 +52,7 @@ locals {
     gateway_api_version = var.gateway_api_version
     tailscale_authkey   = var.tailscale_authkey
     tailscale_routes    = join(",", var.tailscale_routes)
+    installer_image     = local.talos_installer_image
     # Single source of truth for Cilium values: the same file Flux uses later.
     cilium_values = file("${path.module}/../../kubernetes/infrastructure/controllers/cilium/values.yaml")
   }
