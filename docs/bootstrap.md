@@ -84,7 +84,7 @@ flux get kustomizations --watch
 Flux commits its own components to `clusters/atlas/flux-system/` and then
 reconciles the layers in order. When `apps` is Ready:
 
-- point `*.happybit.qzz.io` at `192.168.1.80` (LAN DNS, or Cloudflare with a
+- point `*.happybit.dpdns.org` at `192.168.1.80` (LAN DNS, or Cloudflare with a
   private IP record),
 - approve the `atlas-homelab-lan` subnet route in the Tailscale admin console.
 

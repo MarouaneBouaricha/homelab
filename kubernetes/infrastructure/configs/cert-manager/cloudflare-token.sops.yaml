@@ -1,6 +1,7 @@
 # Cloudflare API token for cert-manager DNS-01 (wildcard certificate).
-# Create it in Cloudflare: My Profile, API Tokens, "Edit zone DNS" template,
-# scoped to the cluster domain's zone (permission Zone - DNS - Edit).
+# Create it in Cloudflare: My Profile, API Tokens, custom token with
+# Zone - Zone - Read and Zone - DNS - Edit on the cluster domain's zone
+# (DNS Edit alone fails with "Found no Zones").
 #
 # Kept in SOPS while External Secrets is parked (see docs/secrets.md); the
 # ExternalSecret version is cloudflare-token.yaml next to this file.

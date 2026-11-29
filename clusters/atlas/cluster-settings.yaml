@@ -8,7 +8,7 @@ metadata:
   namespace: flux-system
 data:
   CLUSTER_NAME: atlas-homelab
-  CLUSTER_DOMAIN: happybit.qzz.io
+  CLUSTER_DOMAIN: happybit.dpdns.org
   ACME_EMAIL: marouane.tchiko@gmail.com
   NODE_NETWORK: 192.168.1.0/24
   # etcd runs as a Talos service (not a pod): Prometheus scrapes it by IP
