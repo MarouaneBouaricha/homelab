@@ -5,7 +5,7 @@
 > `MUTED` (`grep -rn MUTED kubernetes`). While it is parked:
 > - CNPG role passwords and backup credentials use secrets that already exist
 >   in the cluster (`inventory-db-secret`, `billing-db-secret`, `s3-credentials`).
-> - No Cloudflare token, so Let's Encrypt certificates are not issued.
+> - The Cloudflare DNS-01 token is a SOPS secret for now (`configs/cert-manager/cloudflare-token.sops.yaml`).
 > - Longhorn S3 backups, wiki.js and the DB demo are off.
 > - The Tailscale operator is off until its OAuth client is filled in.
 >

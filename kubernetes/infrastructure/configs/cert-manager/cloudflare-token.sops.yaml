@@ -1,0 +1,30 @@
+# Cloudflare API token for cert-manager DNS-01 (wildcard certificate).
+# Create it in Cloudflare: My Profile, API Tokens, "Edit zone DNS" template,
+# scoped to the cluster domain's zone (permission Zone - DNS - Edit).
+#
+# Kept in SOPS while External Secrets is parked (see docs/secrets.md); the
+# ExternalSecret version is cloudflare-token.yaml next to this file.
+# Fill it in with: sops edit kubernetes/infrastructure/configs/cert-manager/cloudflare-token.sops.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+    name: cloudflare-api-token
+    namespace: cert-manager
+type: Opaque
+stringData:
+    api-token: ENC[AES256_GCM,data:2BWmbyd/VRZPyt9FAAMlBddIn3UJsJ9P62/XbiApsEfxBigFNYVloSPIWgkKsbQHVPH18Og=,iv:d5g2l9pXutDvuV/u1bMrn1BbvrusazG2n3PDegTfLxk=,tag:bJzNF0w+UW0IW3n6hhlfEA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB2YjdzVkhMSTBZMHNXM1pm
+            OHdPODlpMzQxeS9BWEQ5TUxBUlVuVVpvTDNBClBQclBhRmYwTVdDWWRxMHhQUnpx
+            RzdFSFFEbWtnQ3NpTVBHL2pDeFR4ZW8KLS0tIFl0b0hSMzNjUkFSU1N0elkreTBh
+            Mld1dWdTbkkzMVkyNEtTZGFKNjFhMEEK4kpgkmx9VhdgPa+dLxO+Gf8KhJ+7Ke9N
+            XeygQJ/Ut+mxQX8k1jOfvI6YDdpHcMUrP/RbftGM3y8V5MFYvRQmkg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age15m5n57058thsy9apqg9rurr8cqp7uqpn7egal6fp5wu0umz50uuqs7dzj5
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-29T19:45:29Z"
+    mac: ENC[AES256_GCM,data:Wr9KE/HW6/nUbvq7zxmf+WU7to0kMNBEy0xXhzoWfBpWrk10q81f+jhpP6rMZGQwyOEGVB0OYPnpgpYHZaurCmL82fdObCsrpUi3RhPEKTmXoD/63+dhYF8jzrnKrid0MKtkU1jQB9ecABoTfi8jkd0oDWN1xjS1KVvm7JFKhNg=,iv:ponHD6paZt1aOgp33uKzNETkEyAqKF2L9B9a55M5kI4=,tag:MlsAZEaMN/Mgf4+16CyQOQ==,type:str]
+    version: 3.13.3
