@@ -1,6 +1,6 @@
 # Networking
 
-![Traffic path](diagrams/traffic.svg)
+![Traffic path](diagrams/traffic.png)
 
 ## Cilium
 

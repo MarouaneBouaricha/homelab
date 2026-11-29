@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-GitOps monorepo and public showcase for "Atlas": Talos Linux VMs on one Proxmox host (1 control plane + 2 workers), provisioned by Terraform, with everything in-cluster reconciled by Flux from `main`. Docs for humans are in `docs/` (keep them in sync when behaviour changes); diagrams are D2 sources in `docs/diagrams/*.d2` with `sketch: true`, rendered to SVG by `.github/workflows/diagrams.yaml` (or `task diagrams`).
+GitOps monorepo and public showcase for "Atlas": Talos Linux VMs on one Proxmox host (1 control plane + 2 workers), provisioned by Terraform, with everything in-cluster reconciled by Flux from `main`. Docs for humans are in `docs/` (keep them in sync when behaviour changes); diagrams are Excalidraw sources `docs/diagrams/*.excalidraw` (edit at excalidraw.com or with the VS Code Excalidraw extension), exported to the committed `*.png` next to them by `task diagrams` (`scripts/diagrams/export.mjs`, headless Chrome, offline). Re-export and commit the PNGs whenever a source changes; there is no CI job for it. Grey dashed boxes mark parked (`MUTED`) components.
 
 ## Commands
 

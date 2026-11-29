@@ -1,6 +1,6 @@
 # Architecture
 
-![Architecture](diagrams/architecture.svg)
+![Architecture](diagrams/architecture.png)
 
 ## Hardware and VMs
 
@@ -33,7 +33,7 @@ change. There is one values file and no drift between the two.
 
 ## Flux layers
 
-![Flux layers](diagrams/flux-layers.svg)
+![Flux layers](diagrams/flux-layers.png)
 
 Each box is a Flux `Kustomization` in [`clusters/atlas`](../clusters/atlas)
 with `wait: true`, so a layer only starts once everything in the previous one
