@@ -35,7 +35,7 @@ Terraform needs >= 1.10 (`use_lockfile` S3 locking). To validate without the bac
 
 ## Secrets
 
-- SOPS + age (`.sops.yaml`) only for secrets needed before External Secrets runs: `controllers/external-secrets/aws-credentials.sops.yaml` and `controllers/tailscale-operator/oauth-secret.sops.yaml`. Files must be named `*.sops.yaml` and committed encrypted (`task sops:encrypt`); CI fails otherwise.
+- SOPS + age (`.sops.yaml`) for secrets needed before External Secrets runs: `controllers/external-secrets/aws-credentials.sops.yaml` and `controllers/tailscale-operator/oauth-secret.sops.yaml`; while ESO is parked also `configs/cert-manager/cloudflare-token.sops.yaml`. Files must be named `*.sops.yaml` and committed encrypted (`task sops:encrypt`); CI fails otherwise.
 - Everything else is an `ExternalSecret` against the `ClusterSecretStore` `aws-secrets-manager` (AWS Secrets Manager). The expected AWS entries are listed in `docs/bootstrap.md`.
 - **ESO is currently parked**: everything that needs it (plus the Tailscale operator, wiki.js, db-demo) is commented out of its kustomization with a `MUTED` comment. Don't re-enable those piecemeal; see the status note in `docs/secrets.md`.
 - `.local/` (git-ignored) holds parked legacy experiments, some with real credentials. Never move anything from it into tracked paths.
