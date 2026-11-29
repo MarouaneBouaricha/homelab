@@ -1,4 +1,4 @@
-# Cloudflare API token (Zone:DNS:Edit on the cluster domain) for DNS-01
+# Cloudflare API token (Zone:Zone:Read + Zone:DNS:Edit on the cluster domain) for DNS-01
 # challenges. AWS Secrets Manager: homelab/cloudflare -> {"api-token": "..."}
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
