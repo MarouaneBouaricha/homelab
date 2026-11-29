@@ -52,10 +52,12 @@ tasks:
         msg: export GITHUB_TOKEN first
     cmds:
       - flux check --pre
+      # Commits made by bootstrap use your git identity instead of "Flux"
       - >-
         flux bootstrap github
         --owner={{.GITHUB_OWNER}} --repository={{.GITHUB_REPO}}
         --branch=main --path={{.FLUX_PATH}} --personal
+        --author-name="$(git config user.name)" --author-email="$(git config user.email)"
 
   flux:reconcile:
     desc: Force a reconcile of every layer
