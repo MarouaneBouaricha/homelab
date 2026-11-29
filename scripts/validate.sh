@@ -26,13 +26,25 @@ KUBECONFORM_FLAGS=(
   -skip Secret
 )
 
+# Emulate Flux postBuild.substituteFrom: replace ${VAR} with the values from
+# cluster-settings, otherwise schema patterns (hostnames etc.) reject the
+# placeholders. Unknown ${...} (Grafana, shell) are left untouched.
+SUBST_ARGS=()
+while IFS= read -r line; do
+  key="${line%%:*}"
+  value="${line#*: }"; value="${value%\"}"; value="${value#\"}"
+  SUBST_ARGS+=(-e "s|\\\${${key}}|${value}|g")
+done < <(sed -n '/^data:/,$p' clusters/atlas/cluster-settings.yaml | sed -n 's/^  \([A-Z_][A-Z0-9_]*\): */\1: /p')
+
+substitute() { sed "${SUBST_ARGS[@]}"; }
+
 status=0
 
 echo "==> kustomize build + kubeconform"
 for path in "${FLUX_PATHS[@]}"; do
   echo "--- ${path}"
   if [[ -f "${path}/kustomization.yaml" ]]; then
-    kustomize build "${path}" | kubeconform "${KUBECONFORM_FLAGS[@]}" - || status=1
+    kustomize build "${path}" | substitute | kubeconform "${KUBECONFORM_FLAGS[@]}" - || status=1
   else
     # clusters/atlas has no kustomization.yaml: Flux applies every file
     kubeconform "${KUBECONFORM_FLAGS[@]}" "${path}" || status=1
