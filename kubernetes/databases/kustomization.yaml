@@ -1,0 +1,22 @@
+# Layer 3b: shared PostgreSQL. Reconciled by clusters/atlas/databases.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cluster.yaml
+  - roles.yaml
+  - databases.yaml
+  - backups.yaml
+configMapGenerator:
+  # Picked up by the Grafana sidecar (label grafana_dashboard=1)
+  - name: grafana-dashboard-cloudnative-pg
+    namespace: monitoring
+    files:
+      - dashboards/cloudnative-pg.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Databases
+        # The JSON uses Grafana ${variables}: keep Flux from substituting them
+        kustomize.toolkit.fluxcd.io/substitute: disabled

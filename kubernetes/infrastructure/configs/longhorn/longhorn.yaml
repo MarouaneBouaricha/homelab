@@ -1,0 +1,78 @@
+# S3 credentials for Longhorn volume backups.
+# AWS Secrets Manager: homelab/longhorn-backup -> {"access-key-id": "...", "secret-access-key": "..."}
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: longhorn-backup-credentials
+  namespace: longhorn-system
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: longhorn-backup-credentials
+    template:
+      data:
+        AWS_ACCESS_KEY_ID: "{{ .accessKeyId }}"
+        AWS_SECRET_ACCESS_KEY: "{{ .secretAccessKey }}"
+  data:
+    - secretKey: accessKeyId
+      remoteRef:
+        key: homelab/longhorn-backup
+        property: access-key-id
+    - secretKey: secretAccessKey
+      remoteRef:
+        key: homelab/longhorn-backup
+        property: secret-access-key
+---
+# Nightly backup of every volume in the "default" group, 7 kept
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: nightly-backup
+  namespace: longhorn-system
+spec:
+  task: backup
+  cron: "0 3 * * *"
+  groups:
+    - default
+  retain: 7
+  concurrency: 1
+---
+# Single replica, pinned next to its pod. For workloads that replicate
+# themselves (CloudNativePG keeps 3 Postgres instances), extra Longhorn
+# replicas only cost disk and latency.
+# Note: StorageClass parameters are immutable; changing them means recreating it.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-cnpg
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+parameters:
+  numberOfReplicas: "1"
+  staleReplicaTimeout: "2880"
+  fromBackup: ""
+  fsType: ext4
+  dataLocality: strict-local
+---
+# Longhorn UI at https://longhorn.<domain> (LAN / tailnet only, no auth!)
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: longhorn-ui
+  namespace: longhorn-system
+spec:
+  parentRefs:
+    - name: atlas-gateway
+      namespace: gateway
+      sectionName: https
+  hostnames:
+    - longhorn.${CLUSTER_DOMAIN}
+  rules:
+    - backendRefs:
+        - name: longhorn-frontend
+          port: 80

@@ -1,0 +1,24 @@
+# Cluster-wide values substituted into manifests by Flux (postBuild.substituteFrom).
+# Reference them as ${VAR} in any manifest under kubernetes/.
+# Not secret: secrets come from External Secrets / SOPS.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-settings
+  namespace: flux-system
+data:
+  CLUSTER_NAME: atlas-homelab
+  CLUSTER_DOMAIN: happybit.qzz.io
+  ACME_EMAIL: marouane.tchiko@gmail.com
+  NODE_NETWORK: 192.168.1.0/24
+  # etcd runs as a Talos service (not a pod): Prometheus scrapes it by IP
+  CONTROLPLANE_IP: 192.168.1.60
+  # Cilium L2 LoadBalancer pool (must be outside the DHCP range)
+  LB_POOL_START: 192.168.1.80
+  LB_POOL_STOP: 192.168.1.85
+  # Fixed IP of the shared Gateway: point *.CLUSTER_DOMAIN here
+  GATEWAY_IP: 192.168.1.80
+  AWS_REGION: us-east-1
+  # S3 buckets for backups (create them first, see docs/storage.md)
+  LONGHORN_BACKUP_BUCKET: atlas-homelab-longhorn-backups
+  CNPG_BACKUP_BUCKET: homelab-postgres-wals-backup-235689

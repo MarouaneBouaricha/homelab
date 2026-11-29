@@ -1,0 +1,13 @@
+# Layer 2 of 4: custom resources that need the CRDs installed by layer 1.
+# Reconciled by clusters/atlas/infrastructure.yaml (infra-configs).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cilium/load-balancer.yaml
+  - cilium/hubble-ui.yaml
+  - external-secrets/cluster-secret-store.yaml
+  - cert-manager/cloudflare-token.yaml
+  - cert-manager/cluster-issuers.yaml
+  - gateway/gateway.yaml
+  - longhorn/longhorn.yaml
+  - tailscale/connector.yaml

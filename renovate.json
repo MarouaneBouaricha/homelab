@@ -1,0 +1,49 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits"
+  ],
+  "flux": {
+    "managerFilePatterns": ["/^clusters/.+\\.ya?ml$/", "/^kubernetes/.+\\.ya?ml$/"]
+  },
+  "helm-values": {
+    "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"]
+  },
+  "kubernetes": {
+    "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/", "/^talos/.+\\.ya?ml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Versions annotated with '# renovate:' comments in Terraform",
+      "managerFilePatterns": ["/^terraform/.+\\.tf$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( registryUrl=(?<registryUrl>\\S+))?\\s*\\n\\s*default\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Cilium is pinned in Terraform (bootstrap) and Flux: bump both together",
+      "matchDepNames": ["cilium"],
+      "groupName": "cilium"
+    },
+    {
+      "description": "Gateway API CRDs are pinned in Terraform and Flux",
+      "matchDepNames": ["kubernetes-sigs/gateway-api", "https://github.com/kubernetes-sigs/gateway-api"],
+      "groupName": "gateway-api"
+    },
+    {
+      "description": "Talos/Kubernetes versions are upgraded with talosctl, not by Renovate",
+      "matchDepNames": ["siderolabs/talos", "kubernetes/kubernetes"],
+      "enabled": false
+    },
+    {
+      "description": "Major chart bumps need a human: label them",
+      "matchUpdateTypes": ["major"],
+      "labels": ["major-update"]
+    }
+  ]
+}

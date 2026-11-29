@@ -1,0 +1,46 @@
+vars: {
+  d2-config: {
+    sketch: true
+    theme-id: 0
+    layout-engine: elk
+    pad: 40
+  }
+}
+
+direction: right
+
+classes: {
+  net: {style: {fill: "#e7f5ff"; stroke: "#1971c2"}}
+  k8s: {style: {fill: "#ebfbee"; stroke: "#2f9e44"}}
+  ext: {style: {fill: "#fff9db"; stroke: "#f08c00"}}
+}
+
+laptop: Laptop / phone\n(on the tailnet) {class: ext; shape: person}
+lan: LAN client {class: ext; shape: person}
+dns: "*.happybit.qzz.io\n-> 192.168.1.80" {class: ext; shape: page}
+
+cluster: atlas cluster {
+  class: k8s
+
+  connector: Tailscale Connector\nadvertises 192.168.1.0/24 {class: net}
+  l2: Cilium L2 announcement\n(ARP for 192.168.1.80) {class: net}
+  gw: atlas-gateway\nHTTPS :443, *.domain\nwildcard cert {class: net}
+
+  routes: HTTPRoutes {
+    class: k8s
+    links: links.* -> linkding
+    status: status.* -> uptime-kuma
+    wiki: wiki.* -> wiki.js
+    grafana: grafana.* -> Grafana
+    hubble: hubble.* -> Hubble UI
+    longhorn: longhorn.* -> Longhorn UI
+  }
+}
+
+laptop -> dns: resolve
+lan -> dns: resolve
+laptop -> cluster.connector: via WireGuard
+cluster.connector -> cluster.l2
+lan -> cluster.l2
+cluster.l2 -> cluster.gw
+cluster.gw -> cluster.routes

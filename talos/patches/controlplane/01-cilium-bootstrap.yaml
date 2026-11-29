@@ -1,0 +1,90 @@
+# Bootstraps the CNI. Talos starts with `cni: none` and no kube-proxy, so nodes
+# stay NotReady until Cilium runs. This one-shot Job (applied by Talos as an
+# inline manifest) does exactly two things:
+#   1. installs the Gateway API CRDs (Cilium needs them before it starts)
+#   2. installs Cilium with the SAME values file Flux uses afterwards
+# It is idempotent: if a `cilium` Helm release already exists it exits, and Flux
+# (kubernetes/infrastructure/controllers/cilium) owns every later upgrade.
+cluster:
+  inlineManifests:
+    - name: cilium-bootstrap
+      contents: |
+        ---
+        apiVersion: v1
+        kind: ServiceAccount
+        metadata:
+          name: cilium-bootstrap
+          namespace: kube-system
+        ---
+        apiVersion: rbac.authorization.k8s.io/v1
+        kind: ClusterRoleBinding
+        metadata:
+          name: cilium-bootstrap
+        roleRef:
+          apiGroup: rbac.authorization.k8s.io
+          kind: ClusterRole
+          name: cluster-admin
+        subjects:
+          - kind: ServiceAccount
+            name: cilium-bootstrap
+            namespace: kube-system
+        ---
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: cilium-bootstrap-values
+          namespace: kube-system
+        data:
+          values.yaml: |
+            ${indent(12, cilium_values)}
+        ---
+        apiVersion: batch/v1
+        kind: Job
+        metadata:
+          name: cilium-bootstrap
+          namespace: kube-system
+        spec:
+          backoffLimit: 20
+          template:
+            spec:
+              serviceAccountName: cilium-bootstrap
+              restartPolicy: OnFailure
+              # No CNI yet: use the host network and the node's resolver.
+              hostNetwork: true
+              dnsPolicy: Default
+              tolerations:
+                - operator: Exists
+              affinity:
+                nodeAffinity:
+                  requiredDuringSchedulingIgnoredDuringExecution:
+                    nodeSelectorTerms:
+                      - matchExpressions:
+                          - key: node-role.kubernetes.io/control-plane
+                            operator: Exists
+              containers:
+                - name: bootstrap
+                  image: alpine/k8s:1.32.13
+                  env:
+                    # KubePrism: node-local API load balancer (common/00-enable-kubeprism)
+                    - name: KUBERNETES_SERVICE_HOST
+                      value: localhost
+                    - name: KUBERNETES_SERVICE_PORT
+                      value: "7445"
+                  command: ["/bin/sh", "-ec"]
+                  args:
+                    - |
+                      kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/${gateway_api_version}/standard-install.yaml
+                      kubectl wait --for condition=established --timeout=120s crd/gateways.gateway.networking.k8s.io crd/httproutes.gateway.networking.k8s.io
+                      if helm status cilium --namespace kube-system >/dev/null 2>&1; then
+                        echo "Cilium already installed; Flux manages upgrades."
+                        exit 0
+                      fi
+                      helm repo add cilium https://helm.cilium.io
+                      helm install cilium cilium/cilium --version ${cilium_version} --namespace kube-system --values /values/values.yaml
+                  volumeMounts:
+                    - name: values
+                      mountPath: /values
+              volumes:
+                - name: values
+                  configMap:
+                    name: cilium-bootstrap-values

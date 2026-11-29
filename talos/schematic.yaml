@@ -1,0 +1,10 @@
+# Talos Image Factory schematic: the system extensions baked into the node image.
+# Terraform registers it (talos_image_factory_schematic) unless
+# talos_schematic_id is pinned in atlas.tfvars.
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/qemu-guest-agent   # Proxmox guest agent (IP reporting, clean shutdown)
+      - siderolabs/iscsi-tools        # required by Longhorn
+      - siderolabs/util-linux-tools   # required by Longhorn (nsenter, fstrim)
+      - siderolabs/tailscale          # node-level tailnet access (common/05-tailscale)

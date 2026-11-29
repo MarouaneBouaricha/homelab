@@ -1,0 +1,54 @@
+# Cilium values: single source of truth.
+# Used twice:
+#   1. at bootstrap, by the Talos inline Job (talos/patches/controlplane/01-cilium-bootstrap.yaml)
+#   2. afterwards, by the Flux HelmRelease in this directory
+# Talos specifics follow https://www.talos.dev/latest/kubernetes-guides/network/deploying-cilium/
+
+ipam:
+  mode: kubernetes
+
+# Talos runs without kube-proxy (talos/patches/common/04-disable-kubeproxy.yaml)
+kubeProxyReplacement: true
+# KubePrism: node-local, highly available endpoint for the API server
+k8sServiceHost: localhost
+k8sServicePort: 7445
+
+securityContext:
+  capabilities:
+    ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
+cgroup:
+  autoMount:
+    enabled: false
+  hostRoot: /sys/fs/cgroup
+
+# Only the LAN NIC; keeps tailscale0 out of the datapath
+devices: [eth0]
+
+# LoadBalancer IPs announced with ARP on the LAN (pool + policy live in
+# kubernetes/infrastructure/configs/cilium)
+l2announcements:
+  enabled: true
+# L2 announcements use leases: raise the client rate limit accordingly
+k8sClientRateLimit:
+  qps: 20
+  burst: 40
+
+# Ingress via Gateway API (kubernetes/infrastructure/configs/gateway)
+gatewayAPI:
+  enabled: true
+envoy:
+  enabled: true
+
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+
+operator:
+  replicas: 1
+
+# Restart agents when the ConfigMap changes
+rollOutCiliumPods: true

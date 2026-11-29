@@ -1,0 +1,11 @@
+# Talos tailscale system extension (see talos/schematic.yaml): gives every node
+# its own tailnet address for talosctl/kubectl access from anywhere.
+# Rendered by Terraform; skipped entirely when var.tailscale_authkey is empty.
+apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: tailscale
+environment:
+  - TS_AUTHKEY=${tailscale_authkey}
+%{ if tailscale_routes != "" ~}
+  - TS_ROUTES=${tailscale_routes}
+%{ endif ~}

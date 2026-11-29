@@ -1,0 +1,15 @@
+# - etcd advertises its LAN address only (same reason as common/06-pin-node-ip).
+# - Expose control plane metrics so kube-prometheus-stack can scrape them
+#   (Talos binds them to localhost by default).
+cluster:
+  etcd:
+    advertisedSubnets:
+      - ${node_network}
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+  controllerManager:
+    extraArgs:
+      bind-address: 0.0.0.0
+  scheduler:
+    extraArgs:
+      bind-address: 0.0.0.0

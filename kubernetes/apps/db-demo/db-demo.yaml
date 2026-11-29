@@ -1,0 +1,153 @@
+# CloudNativePG demo: two "services" (inventory, billing), each with its own
+# database and least-privilege role in the shared cluster. Each pod loops a
+# query so you can watch failover live:
+#   kubectl -n db-demo logs -f deploy/inventory-tester
+#   kubectl cnpg promote atlas-db-cluster atlas-db-cluster-2 -n database
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: db-demo
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: inventory-db
+  namespace: db-demo
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: inventory-db
+  dataFrom:
+    - extract:
+        key: production/atlas-db/inventory
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: billing-db
+  namespace: db-demo
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: billing-db
+  dataFrom:
+    - extract:
+        key: production/atlas-db/billing
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tester-script
+  namespace: db-demo
+  annotations:
+    # shell $VARS below are not Flux variables
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+data:
+  test.sh: |
+    echo "Testing $PGDATABASE on $PGHOST as $PGUSER"
+    until pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER"; do
+      echo "waiting for postgres..."; sleep 3
+    done
+    while true; do
+      psql -Atc "SELECT now(), current_database(), current_user, inet_server_addr(), pg_is_in_recovery();" \
+        || echo "query failed, retrying..."
+      sleep 15
+    done
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-tester
+  namespace: db-demo
+  labels:
+    app.kubernetes.io/name: inventory-tester
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inventory-tester
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: inventory-tester
+    spec:
+      containers:
+        - name: tester
+          image: postgres:18-alpine
+          command: ["/bin/sh", "/scripts/test.sh"]
+          env:
+            - name: PGHOST
+              value: atlas-db-cluster-rw.database.svc.cluster.local
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: inventory-db
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef: { name: inventory-db, key: username }
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: { name: inventory-db, key: password }
+          volumeMounts:
+            - { name: scripts, mountPath: /scripts }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+      volumes:
+        - name: scripts
+          configMap:
+            name: tester-script
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-tester
+  namespace: db-demo
+  labels:
+    app.kubernetes.io/name: billing-tester
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: billing-tester
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: billing-tester
+    spec:
+      containers:
+        - name: tester
+          image: postgres:18-alpine
+          command: ["/bin/sh", "/scripts/test.sh"]
+          env:
+            - name: PGHOST
+              value: atlas-db-cluster-rw.database.svc.cluster.local
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: billing-db
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef: { name: billing-db, key: username }
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: { name: billing-db, key: password }
+          volumeMounts:
+            - { name: scripts, mountPath: /scripts }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+      volumes:
+        - name: scripts
+          configMap:
+            name: tester-script

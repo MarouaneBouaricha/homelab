@@ -1,0 +1,12 @@
+# Layer 1 of 4: controllers (Helm charts that bring their own CRDs).
+# Reconciled by clusters/atlas/infrastructure.yaml (infra-controllers).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cilium
+  - cert-manager
+  - longhorn
+  - external-secrets
+  - cloudnative-pg
+  - reloader
+  - tailscale-operator

@@ -1,0 +1,64 @@
+# Where barman-cloud stores WAL segments and base backups.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: s3-store
+  namespace: database
+spec:
+  retentionPolicy: 14d
+  configuration:
+    destinationPath: s3://${CNPG_BACKUP_BUCKET}/backups/
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-credentials
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-credentials
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+---
+# Daily base backup at 02:00. CNPG cron has a leading SECONDS field.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: daily
+  namespace: database
+spec:
+  schedule: "0 0 2 * * *"
+  backupOwnerReference: self
+  immediate: true
+  cluster:
+    name: atlas-db-cluster
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+---
+# AWS Secrets Manager: homelab/cnpg-backup -> {"access-key-id": "...", "secret-access-key": "..."}
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cnpg-backup-credentials
+  namespace: database
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: cnpg-backup-credentials
+    template:
+      metadata:
+        labels:
+          cnpg.io/reload: "true" # CNPG picks up rotated credentials
+  data:
+    - secretKey: ACCESS_KEY_ID
+      remoteRef:
+        key: homelab/cnpg-backup
+        property: access-key-id
+    - secretKey: ACCESS_SECRET_KEY
+      remoteRef:
+        key: homelab/cnpg-backup
+        property: secret-access-key
