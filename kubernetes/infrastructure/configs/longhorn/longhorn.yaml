@@ -1,11 +1,14 @@
 # Single replica, pinned next to its pod. For workloads that replicate
-# themselves (CloudNativePG keeps 3 Postgres instances), extra Longhorn
-# replicas only cost disk and latency.
+# themselves (CloudNativePG keeps its Postgres instances in sync), extra Longhorn
+# replicas only cost disk and latency. The cluster's default StorageClass: the
+# qanatpg platform's databases (tenants, control plane, Zitadel) take the default.
 # Note: StorageClass parameters are immutable; changing them means recreating it.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: longhorn-cnpg
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
 provisioner: driver.longhorn.io
 allowVolumeExpansion: true
 reclaimPolicy: Delete

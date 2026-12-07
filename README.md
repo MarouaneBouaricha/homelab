@@ -20,7 +20,6 @@ and a write-up of what I learned building it.
 | Secrets | [SOPS](https://github.com/getsops/sops) + age, [External Secrets](https://external-secrets.io) | Encrypted "secret zero" in Git, everything else from AWS Secrets Manager |
 | Storage | [Longhorn](https://longhorn.io) | Replicated block storage on a dedicated worker disk, backups to S3 |
 | Database | [CloudNativePG](https://cloudnative-pg.io) + barman-cloud plugin | 3-instance Postgres with failover, PITR backups to S3 |
-| Observability | kube-prometheus-stack, Loki, Alloy | Metrics, dashboards, alerts and logs |
 | Remote access | [Tailscale](https://tailscale.com) | Talos extension per node + in-cluster subnet router |
 | Updates | [Renovate](https://docs.renovatebot.com) | PRs for every chart, image and provider bump |
 
@@ -32,9 +31,6 @@ kubernetes/
   infrastructure/
     controllers/       layer 1: Helm charts (bring their CRDs)
     configs/           layer 2: issuers, gateway, IP pool, secret store, ...
-  observability/       layer 3a: Prometheus, Grafana, Loki, Alloy
-  databases/           layer 3b: CloudNativePG cluster, roles, backups
-  apps/                layer 4: linkding, uptime-kuma, wiki.js, db-demo
 talos/                 Image Factory schematic + machine config patches
 terraform/
   state-backend/       one-time S3 bucket for Terraform state
@@ -54,8 +50,8 @@ docs/                  how and why, with diagrams and ADRs
 
 ![Flux layers](docs/diagrams/flux-layers.png)
 
-Apps get a subdomain on one shared Gateway (`links.`, `status.`, `wiki.`,
-`grafana.`...). The Gateway's IP is announced on the LAN by Cilium and reached
+Services get a subdomain on one shared Gateway (`hubble.`, `longhorn.`, and the qanatpg
+platform beta's identity and registry hosts). The Gateway's IP is announced on the LAN by Cilium and reached
 remotely through the Tailscale subnet router.
 
 ## Quick start
@@ -77,6 +73,5 @@ Full walkthrough, prerequisites and the list of secrets to create:
 - [Networking](docs/networking.md): Cilium, L2 LB, Gateway API, Tailscale
 - [Storage and databases](docs/storage.md): Longhorn, CloudNativePG, backups
 - [Secrets](docs/secrets.md): SOPS + age and External Secrets
-- [Observability](docs/observability.md): metrics, logs, dashboards
 - [Decision records](docs/adr): why each tool was chosen
 - [Diagrams](docs/diagrams/README.md): how to edit and re-export them

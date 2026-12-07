@@ -36,7 +36,9 @@ spec:
       defaultReplicaCount: 2
       storageMinimalAvailablePercentage: 15
     persistence:
-      defaultClass: true
+      # The default StorageClass is longhorn-cnpg (configs/longhorn): qanatpg's tenant databases
+      # take the default class, and CloudNativePG replicates them itself.
+      defaultClass: false
       defaultClassReplicaCount: 2
       reclaimPolicy: Delete
     # MUTED with External Secrets: volume backups to S3 need the credentials in
