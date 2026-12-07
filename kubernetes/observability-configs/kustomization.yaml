@@ -1,7 +1,0 @@
-# Layer 3a': custom resources that need the CRDs installed by the observability
-# layer (PrometheusRule comes with kube-prometheus-stack).
-# Reconciled by clusters/atlas/observability.yaml (observability-configs).
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-resources:
-  - flux-alerts.yaml
