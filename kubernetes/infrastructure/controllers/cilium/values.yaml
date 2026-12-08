@@ -42,6 +42,9 @@ k8sClientRateLimit:
 # Ingress via Gateway API (kubernetes/infrastructure/configs/gateway)
 gatewayAPI:
   enabled: true
+  # Honour Service ports' appProtocol (GEP-1911): Zitadel declares kubernetes.io/h2c, and its
+  # console's gRPC-web calls lose their trailers over HTTP/1.1 ("missing trailer").
+  enableAppProtocol: true
 envoy:
   enabled: true
 
