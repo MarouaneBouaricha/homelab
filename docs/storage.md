@@ -21,6 +21,22 @@ with the `privileged` Pod Security level.
 Restore from the Longhorn UI (`https://longhorn.<domain>`). The UI has no
 authentication, so keep it LAN/tailnet-only.
 
+The disk is dedicated to Longhorn, so none of it is reserved
+(`storageReservedPercentageForDefaultDisk: 0`) and volumes may be scheduled up to twice its
+size (`storageOverProvisioningPercentage: 200`); a 5% minimum-available gate stops new
+placement before the disk is completely full
+([release](../kubernetes/infrastructure/controllers/longhorn/release.yaml)). When the VM disk
+grows, grow the partition and the XFS filesystem online, on each worker (the manager pods
+carry the tools and see the host devices):
+
+```bash
+kubectl -n longhorn-system exec longhorn-manager-<pod> -- sh -c \
+  "echo ',+' | sfdisk -N 1 --force --no-reread /dev/sdb; partx -u /dev/sdb; xfs_growfs /var/lib/longhorn"
+```
+
+The percentage settings only apply to disks created afterwards; an existing node disk keeps
+its own `spec.disks.<disk>.storageReserved`, which must be set to `0` by hand.
+
 > `machine.disks` is deprecated since Talos 1.10. Moving to `UserVolumeConfig`
 > re-partitions the disk, so do it per node: drain, evict the Longhorn
 > replicas, switch the patch, re-apply, then let Longhorn rebuild.
