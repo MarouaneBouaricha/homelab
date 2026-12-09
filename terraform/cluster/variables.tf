@@ -87,7 +87,7 @@ variable "gateway_api_version" {
   description = "Gateway API CRD release installed at bootstrap (before Cilium). Keep in sync with clusters/atlas/gateway-api.yaml."
   type        = string
   # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-  default = "v1.6.3"
+  default = "v1.7.0"
 }
 
 // ==============================================================================
