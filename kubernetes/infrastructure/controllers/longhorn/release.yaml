@@ -34,7 +34,14 @@ spec:
       # Worker data disk, see talos/patches/worker/00-mount-longhorn-disk.yaml
       defaultDataPath: /var/lib/longhorn
       defaultReplicaCount: 2
-      storageMinimalAvailablePercentage: 15
+      # That disk is dedicated to Longhorn (100 GiB, sdb): nothing is reserved for the OS,
+      # and volumes may be scheduled up to twice the physical size (thin, 200%); actual
+      # writes still stop at the disk. 5% keeps a scheduling brake so a full disk never
+      # leaves a replica rebuild without room; it does not limit writes to existing volumes.
+      # Existing node disks took storageReserved 0 by hand (see docs/storage.md).
+      storageReservedPercentageForDefaultDisk: 0
+      storageOverProvisioningPercentage: 200
+      storageMinimalAvailablePercentage: 5
     persistence:
       # The default StorageClass is longhorn-cnpg (configs/longhorn): qanatpg's tenant databases
       # take the default class, and CloudNativePG replicates them itself.
