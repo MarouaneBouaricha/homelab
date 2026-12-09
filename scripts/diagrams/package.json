@@ -7,7 +7,7 @@
     "export": "node export.mjs"
   },
   "dependencies": {
-    "@excalidraw/utils": "0.1.8",
+    "@excalidraw/utils": "0.1.10",
     "playwright-core": "1.65.1"
   }
 }
