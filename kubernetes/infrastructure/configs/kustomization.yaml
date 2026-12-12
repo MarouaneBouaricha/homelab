@@ -13,7 +13,6 @@ resources:
   - flux/github-token.sops.yaml
   - flux/commit-status.yaml
   - longhorn/longhorn.yaml
-  - longhorn/settings.yaml
   # MUTED (External Secrets parked, see controllers/kustomization.yaml):
   # - external-secrets/cluster-secret-store.yaml
   # - cert-manager/cloudflare-token.yaml   # ESO version of the DNS-01 token (SOPS version above)
