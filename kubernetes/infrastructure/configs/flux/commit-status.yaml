@@ -1,7 +1,7 @@
 # Flux reports every layer's result back to GitHub as a commit status, so each
 # commit on GitHub shows a check or cross per layer within seconds of being
 # reconciled, instead of finding out after a health check times out.
-apiVersion: notification.toolkit.fluxcd.io/v1beta3
+apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Provider
 metadata:
   name: github-status
