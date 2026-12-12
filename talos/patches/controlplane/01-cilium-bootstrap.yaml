@@ -67,7 +67,7 @@ cluster:
                             operator: Exists
               containers:
                 - name: bootstrap
-                  image: alpine/k8s:1.34.13 # kubectl/helm; keep within one minor of kubernetes_version
+                  image: alpine/k8s:1.37.3 # kubectl/helm; keep within one minor of kubernetes_version
                   env:
                     # KubePrism: node-local API load balancer (common/00-enable-kubeprism)
                     - name: KUBERNETES_SERVICE_HOST
