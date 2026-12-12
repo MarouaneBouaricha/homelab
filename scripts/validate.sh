@@ -11,10 +11,6 @@ FLUX_PATHS=(
   clusters/atlas
   kubernetes/infrastructure/controllers
   kubernetes/infrastructure/configs
-  kubernetes/observability
-  kubernetes/observability-configs
-  kubernetes/databases
-  kubernetes/apps
 )
 
 KUBECONFORM_FLAGS=(
