@@ -8,8 +8,8 @@ Longhorn turns those disks into replicated block storage.
 
 | StorageClass | Replicas | Use |
 |---|---|---|
-| `longhorn` (default) | 2, one per worker | apps that don't replicate themselves |
-| `longhorn-cnpg` | 1, `strict-local` | Postgres: CloudNativePG already keeps 3 copies |
+| `longhorn` | 2, one per worker | apps that don't replicate themselves |
+| `longhorn-cnpg` (default) | 1, `strict-local`, on the node the pod is scheduled to | Postgres: CloudNativePG already keeps 3 copies |
 
 Talos needs the `iscsi-tools` and `util-linux-tools` extensions for Longhorn
 (see [`talos/schematic.yaml`](../talos/schematic.yaml)), and the namespace runs

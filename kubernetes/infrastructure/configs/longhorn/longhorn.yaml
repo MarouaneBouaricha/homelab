@@ -2,17 +2,21 @@
 # themselves (CloudNativePG keeps its Postgres instances in sync), extra Longhorn
 # replicas only cost disk and latency. The cluster's default StorageClass: the
 # qanatpg platform's databases (tenants, control plane, Zitadel) take the default.
-# Note: StorageClass parameters are immutable; changing them means recreating it.
+# WaitForFirstConsumer: a volume never leaves its node, so the scheduler picks that node, knowing
+# the pod's CPU and memory needs. With Immediate, pods got stuck on a full worker.
+# StorageClass parameters and binding mode are immutable: the force annotation lets Flux recreate it
+# when they change. Existing volumes keep what they were created with.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: longhorn-cnpg
   annotations:
     storageclass.kubernetes.io/is-default-class: "true"
+    kustomize.toolkit.fluxcd.io/force: enabled
 provisioner: driver.longhorn.io
 allowVolumeExpansion: true
 reclaimPolicy: Delete
-volumeBindingMode: Immediate
+volumeBindingMode: WaitForFirstConsumer
 parameters:
   numberOfReplicas: "1"
   staleReplicaTimeout: "2880"
