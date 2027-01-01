@@ -16,6 +16,17 @@ After a pod moves, a `longhorn-db` volume is read and written over the network u
 has copied its replica to the new node. Measured with 750 MB of data: a synced 8 KB write took
 about 1.5 ms instead of 1 ms, for about a minute. A volume keeps the settings of the class it was created with.
 
+Because these volumes can move, both instances of a highly available database can end up on one
+worker (after a drain, or a start while the other worker was full), and nothing moves them back:
+losing that worker would then lose both copies. Look for it after maintenance:
+
+```bash
+kubectl get pods -A -l cnpg.io/podRole=instance -L cnpg.io/cluster,cnpg.io/instanceRole -o wide
+```
+
+To separate them, make sure the other worker has room, then delete the **replica's** pod, never the
+primary's: CloudNativePG recreates it and prefers the other worker, and its volume follows.
+
 Talos needs the `iscsi-tools` and `util-linux-tools` extensions for Longhorn
 (see [`talos/schematic.yaml`](../talos/schematic.yaml)), and the namespace runs
 with the `privileged` Pod Security level.
