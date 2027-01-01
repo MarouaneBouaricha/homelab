@@ -1,7 +1,7 @@
 # Single replica, pinned next to its pod. For workloads that replicate
 # themselves (CloudNativePG keeps its Postgres instances in sync), extra Longhorn
-# replicas only cost disk and latency. The cluster's default StorageClass: the
-# qanatpg platform's databases (tenants, control plane, Zitadel) take the default.
+# replicas only cost disk and latency. For databases with an instance on each worker
+# (qanatpg's control plane and Zitadel): name it, the default is longhorn-db below.
 # WaitForFirstConsumer: a volume never leaves its node, so the scheduler picks that node, knowing
 # the pod's CPU and memory needs. With Immediate, pods got stuck on a full worker.
 # StorageClass parameters and binding mode are immutable: the force annotation lets Flux recreate it
@@ -10,6 +10,28 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: longhorn-cnpg
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "false"
+    kustomize.toolkit.fluxcd.io/force: enabled
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+parameters:
+  numberOfReplicas: "1"
+  staleReplicaTimeout: "2880"
+  fromBackup: ""
+  fsType: ext4
+  dataLocality: strict-local
+---
+# Single replica that follows its pod: the default StorageClass, which qanatpg's tenant databases
+# take. Most have one instance and can be stopped. With strict-local, one could only start again on
+# the worker holding its volume, and waited there when that worker was full. With best-effort it
+# starts on any worker; Longhorn then copies the replica over, and drops the old one.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-db
   annotations:
     storageclass.kubernetes.io/is-default-class: "true"
     kustomize.toolkit.fluxcd.io/force: enabled
@@ -22,7 +44,7 @@ parameters:
   staleReplicaTimeout: "2880"
   fromBackup: ""
   fsType: ext4
-  dataLocality: strict-local
+  dataLocality: best-effort
 ---
 # Longhorn UI at https://longhorn.<domain> (LAN / tailnet only, no auth!)
 apiVersion: gateway.networking.k8s.io/v1

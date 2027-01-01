@@ -9,7 +9,12 @@ Longhorn turns those disks into replicated block storage.
 | StorageClass | Replicas | Use |
 |---|---|---|
 | `longhorn` | 2, one per worker | apps that don't replicate themselves |
-| `longhorn-cnpg` (default) | 1, `strict-local`, on the node the pod is scheduled to | Postgres: CloudNativePG already keeps 3 copies |
+| `longhorn-db` (default) | 1, `best-effort`: follows its pod to another node | qanatpg's tenant databases, which can be stopped and started |
+| `longhorn-cnpg` | 1, `strict-local`, never leaves the node the pod was first scheduled to | Postgres with an instance on each worker: CloudNativePG keeps the copies |
+
+After a pod moves, a `longhorn-db` volume is read and written over the network until Longhorn
+has copied its replica to the new node. Measured with 750 MB of data: a synced 8 KB write took
+about 1.5 ms instead of 1 ms, for about a minute. A volume keeps the settings of the class it was created with.
 
 Talos needs the `iscsi-tools` and `util-linux-tools` extensions for Longhorn
 (see [`talos/schematic.yaml`](../talos/schematic.yaml)), and the namespace runs

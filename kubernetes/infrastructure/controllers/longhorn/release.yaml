@@ -43,8 +43,8 @@ spec:
       storageOverProvisioningPercentage: 200
       storageMinimalAvailablePercentage: 5
     persistence:
-      # The default StorageClass is longhorn-cnpg (configs/longhorn): qanatpg's tenant databases
-      # take the default class, and CloudNativePG replicates them itself.
+      # The default StorageClass is longhorn-db (configs/longhorn): qanatpg's tenant databases
+      # take the default class, with one replica that follows the database between workers.
       defaultClass: false
       defaultClassReplicaCount: 2
       reclaimPolicy: Delete
