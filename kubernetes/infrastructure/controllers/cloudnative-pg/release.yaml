@@ -27,6 +27,23 @@ spec:
     # release stops and waits for a human (flux reconcile hr <name> --force).
     remediation:
       retries: 0
+  values:
+    # It promotes the standbys. With a single copy on a node that is lost, every
+    # failover waits over 6 minutes until Kubernetes starts it on the other one.
+    replicaCount: 2
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: cloudnative-pg
+    # Only two nodes take it: no room for a third copy during an upgrade.
+    updateStrategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
 ---
 # CNPG-I plugin for WAL archiving and base backups to object storage
 # (replaces the deprecated in-tree barmanObjectStore).
@@ -63,3 +80,14 @@ spec:
     # release stops and waits for a human (flux reconcile hr <name> --force).
     remediation:
       retries: 0
+  values:
+    # CloudNativePG asks it before it changes a database with backups: a failover
+    # needs it too. Each copy answers.
+    replicaCount: 2
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: plugin-barman-cloud
